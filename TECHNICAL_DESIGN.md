@@ -1,11 +1,23 @@
 # Technical Design Document (TDD)
 
-**Project:** PDF Knowledge Map Plugin\
+**Project:** Nucleus_\
 **Version:** 0.1\
 **Status:** Initial technical proposal\
 **Language:** TypeScript (proposed)\
 **Platform:** Obsidian\
 **Initial AI provider:** Google Gemini
+
+## 0. Approved adjustments (2026-12-28, override sections below)
+
+-   PDF.js: Obsidian's bundled copy via `loadPdfJs()`.
+-   Gemini: Interactions API via `requestUrl`, no SDK, `store: false`, JSON schema output. Initial model `gemini-3.8-flash`, configurable; confirm free availability in Slice 5.
+-   API key: Obsidian `SecretStorage`; `minAppVersion` at least 1.11.4.
+-   Data model: separate `origin`, `reviewStatus`, `confidence`; add `Source`; a concept holds multiple statements, each with origin and evidence.
+-   Quoted evidence is checked against the cited page and flagged if absent.
+-   Output folder `Nucleus_/<document>/`; re-runs create a numbered folder; never overwrite.
+-   Merge exact duplicate names only; flag similar ones. Page numbers are PDF page positions.
+-   Canvas cards show a summary and link to the note. Review uses a custom view (Slice 6).
+-   Tests: Vitest for logic outside Obsidian.
 
 ## 1. Architecture overview
 

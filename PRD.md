@@ -1,9 +1,9 @@
 # Product Requirements Document (PRD)
 
-**Project:** PDF Knowledge Map Plugin\
-**Version:** 0.2\
+**Project:** Nucleus_\
+**Version:** 0.3\
 **Status:** Requirements discovery complete; technical planning\
-**Public name:** Undecided
+**Name:** Nucleus_
 
 ## 1. Product overview
 
@@ -179,6 +179,14 @@ facts.
     generation.
 -   Keep the graph model independent of Gemini and Canvas.
 -   Use clear module boundaries and documented interfaces.
+
+## 7a. Added 2026-12-28 (override earlier text where they differ)
+
+-   MVP is desktop only. Licence: MIT.
+-   Document-supported, AI-inferred and user-verified information stay distinct.
+-   Conflicting claims and evidence are preserved; confidence is never proof.
+-   Human approval is required before notes are generated.
+-   No MCP server in the MVP.
 
 ## 8. Deferred features
 

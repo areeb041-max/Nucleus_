@@ -230,3 +230,17 @@ When a decision changes:
 5.  Check whether implementation tasks are affected.
 
 Never silently change an accepted requirement.
+
+## Approved 2026-12-28 (override earlier entries)
+
+| ID | Decision |
+|---|---|
+| D-041 | Name is `Nucleus_` |
+| D-042 | MIT licence |
+| D-043 | Desktop only for the MVP |
+| D-044 | Eight vertical slices replace the layered roadmap |
+| D-045 | `PROJECT_CONTEXT.md` and `HANDOFF.md` are pointers |
+| D-046 | Development on Windows |
+| D-047 | Technical adjustments in `TECHNICAL_DESIGN.md` section 0 accepted |
+| D-048 | AI implements; owner approves and tests |
+| D-049 | Use the installed Node.js 24 LTS instead of 26 |

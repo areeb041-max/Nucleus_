@@ -1,0 +1,9 @@
+{
+	"id": "nucleus",
+	"name": "Nucleus_",
+	"version": "0.1.0",
+	"minAppVersion": "1.11.4",
+	"description": "Turn PDF documents into connected, source-referenced knowledge.",
+	"author": "areeb041-max",
+	"isDesktopOnly": true
+}
