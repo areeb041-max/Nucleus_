@@ -13,7 +13,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: build, enable, run command, restart Obsidian. Accept: no errors, notice appears, repo on GitHub.
 - Complexity low; 1–2 sessions.
 
-## Slice 2: See what is inside a PDF — Planned
+## Slice 2: See what is inside a PDF — Implemented, awaiting verification
 - Objective: page-by-page text. Result: pick/import a PDF, get a preview note with page numbers.
 - Include: vault picker, computer import, extraction, basic headings/lists, unreadable/scanned errors. Exclude: AI, OCR, advanced tables.
 - Files: `src/pdf/`, `src/ui/pdf-picker.ts`, `src/main.ts`, `tests/`.

@@ -1,5 +1,5 @@
 # Next Steps
-1. Owner: commit and push Slice 1.
-2. Approve Slice 2 (PDF page-by-page extraction and preview note; details in `DEVELOPMENT_ROADMAP.md`). Do not start before approval.
+**Owner:** `npm ci`, `npm test`, `npm run deploy`; test in `NucleusTest` with the sample PDFs and a few of your own; report problems; then commit `feat: extract PDF text into a preview note (slice 2)` and push.
 
-Proposed: preview at `Nucleus_/<document>/Extraction preview.md`; imported PDFs copied to `Nucleus_/Sources/`; never overwrite.
+**After verification:** present the Slice 3 plan (`DEVELOPMENT_ROADMAP.md`) and get approval.
+Blockers: owner test results.

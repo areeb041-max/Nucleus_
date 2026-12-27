@@ -1,5 +1,5 @@
 # Architecture Map
-Implemented: `src/main.ts` (command) and `scripts/deploy.mjs` (copy to test vault). The rest is planned. Workflow: import → extract → analyse → validate → review → output.
+Implemented: `src/main.ts` (commands) → `src/ui/` (pickers) → `src/preview-pdf.ts` (vault workflow) → `src/pdf/` (`extractPdf`, `toBlocks`, `renderPreview`, `safeName`, `unusedPath`; types `PageText`, `Block`, `TextItem`). Only `preview-pdf.ts`, `main.ts` and `ui/` use Obsidian. `scripts/deploy.mjs` copies to the test vault. The rest is planned.
 
 | Planned folder | Responsibility | Slice |
 |---|---|---|
