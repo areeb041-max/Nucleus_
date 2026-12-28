@@ -1,7 +1,7 @@
 # Nucleus_
 Open-source Obsidian plugin (early development) that will turn text-based PDFs into reviewed, source-referenced notes and Canvas maps. Desktop only.
 
-It can currently extract the text of a PDF into a preview note. Nothing is sent over the internet.
+It can extract PDF text and turn reviewed sample concepts (simple rules, not yet AI) into linked notes. Nothing is sent over the internet.
 
 ## Development
 Requires Node.js 24 and Obsidian 1.11.4 or later.

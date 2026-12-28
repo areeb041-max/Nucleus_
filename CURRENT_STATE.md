@@ -1,17 +1,18 @@
 # Current State (2026-12-28)
-- Last completed slice: Slice 1 (owner verified)
-- Current: Slice 2, Implemented and tested by AI; awaiting owner verification (version 0.2.0)
-- Implemented: commands "Preview text of a PDF in this vault" and "Import a PDF from computer and preview its text"; the Slice 1 check command was removed
-- Code: `src/main.ts`, `src/preview-pdf.ts`, `src/pdf/{extract,structure,preview,paths}.ts`, `src/ui/{pdf-picker,choose-file}.ts`, `tests/extract.test.ts`, sample PDFs in `tests/fixtures/` (password of `password.pdf`: secret)
-- Tested (AI, Linux): 9 tests pass using `pdfjs-dist`; build and lint pass; command flow run against a stubbed vault
-- Not verified: inside Obsidian, its bundled PDF.js, the file dialog, Windows paths
-- Git: `D:\Nucleus_`; whether Slice 1 was committed is not confirmed
+- Last completed slice: Slice 2 (owner verified)
+- Current: Slice 3, Implemented and tested by AI; awaiting owner verification (version 0.3.1)
+- Implemented: command "Create concept notes from a PDF (sample AI)": mock analysis → validation with quote checking → review window (nothing ticked by default) → `graph.json`, concept notes and `Index.md`. Both commands offer "Import from computer" in the PDF list; the separate import command was removed (owner request); an imported PDF is saved only after approval
+- Code added: `src/knowledge/`, `src/ai/`, `src/review/`, `src/output/`, `src/create-notes.ts`, `tests/graph.test.ts`, `tests/fixtures/concepts.pdf`
+- Tested (AI, Linux): 18 tests, build and lint pass; review and write flow run against a stubbed Obsidian API
+- Not verified: the review window and notes inside Obsidian
+- Git: `D:\Nucleus_`; Slice 2 commit not confirmed
 - Environment: Node 24.21.0, npm 11.19.0, test vault `D:\Dev\NucleusTest`
 
 ## Known limitations
-- Heading, list, table and column detection are heuristics. Tables become lines with `|` separators. Three or more columns and rotated text are not handled.
-- Headers, footers and page numbers appear in the text.
-- Scanned pages are not read.
+- The mock is not AI: headings become concepts; "comes before" links are placeholders; at most 30 concepts.
+- Closing the review window discards the analysis. No text editing until Slice 6.
+- PDF structure detection is heuristic; three or more columns and rotated text are not handled; scanned pages are not read.
+- If writing fails part way, the new folder may be incomplete (existing files are unaffected).
 
 ## Open items
 - `Nucleus_` underscore versus directory naming rules.

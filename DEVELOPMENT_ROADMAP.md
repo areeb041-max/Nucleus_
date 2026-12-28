@@ -13,7 +13,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: build, enable, run command, restart Obsidian. Accept: no errors, notice appears, repo on GitHub.
 - Complexity low; 1–2 sessions.
 
-## Slice 2: See what is inside a PDF — Implemented, awaiting verification
+## Slice 2: See what is inside a PDF — Verified
 - Objective: page-by-page text. Result: pick/import a PDF, get a preview note with page numbers.
 - Include: vault picker, computer import, extraction, basic headings/lists, unreadable/scanned errors. Exclude: AI, OCR, advanced tables.
 - Files: `src/pdf/`, `src/ui/pdf-picker.ts`, `src/main.ts`, `tests/`.
@@ -21,7 +21,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: single-column, two-column, table, scanned, broken PDFs. Accept: pages match viewer; clear errors.
 - Complexity medium; 2 sessions.
 
-## Slice 3: PDF to approved notes, mock AI — Planned
+## Slice 3: PDF to approved notes, mock AI — Implemented, awaiting verification
 - Objective: first end-to-end path at no cost. Result: approve/reject sample concepts, get linked notes.
 - Include: graph model, validator, labelled mock analyser, simple review list, graph JSON, notes with page evidence. Exclude: real AI, text editing, Canvas.
 - Files: `src/knowledge/`, `src/ai/mock-provider.ts`, `src/review/review-modal.ts`, `src/output/markdown.ts`, `src/storage/`.

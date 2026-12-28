@@ -4,13 +4,13 @@ import { extractPdf, PdfError, type PageText, type PdfJs } from './pdf/extract';
 import { safeName, unusedPath } from './pdf/paths';
 import { renderPreview } from './pdf/preview';
 
-const ROOT = 'Nucleus_';
+export const ROOT = 'Nucleus_';
 
 async function ensureFolder(app: App, path: string): Promise<void> {
 	if (!(await app.vault.adapter.exists(path))) await app.vault.createFolder(path);
 }
 
-async function extract(data: ArrayBuffer, notice: Notice): Promise<PageText[]> {
+export async function extract(data: ArrayBuffer, notice: Notice): Promise<PageText[]> {
 	const pdfjs = (await loadPdfJs()) as PdfJs;
 	return extractPdf(pdfjs, data, (page, total) => {
 		notice.setMessage(`Reading page ${page} of ${total}…`);
@@ -45,6 +45,21 @@ async function run(task: (notice: Notice) => Promise<void>): Promise<void> {
 	}
 }
 
+/** The title a file from the computer will have once it is in the vault. */
+export function importTitle(fileName: string): string {
+	return safeName(fileName.replace(/\.pdf$/i, ''));
+}
+
+/** Copies an imported PDF into the vault without overwriting anything. */
+export async function saveImport(app: App, fileName: string, data: ArrayBuffer): Promise<TFile> {
+	await ensureFolder(app, ROOT);
+	await ensureFolder(app, `${ROOT}/Sources`);
+	const path = await unusedPath(`${ROOT}/Sources/${importTitle(fileName)}`, '.pdf', (p) =>
+		app.vault.adapter.exists(p),
+	);
+	return app.vault.createBinary(path, data);
+}
+
 export function previewVaultPdf(app: App, file: TFile): Promise<void> {
 	return run(async (notice) => {
 		await writePreview(app, file, await extract(await app.vault.readBinary(file), notice));
@@ -56,12 +71,6 @@ export function importAndPreview(app: App, file: File): Promise<void> {
 		const data = await file.arrayBuffer();
 		// Read first, so that an unreadable file is never added to the vault.
 		const pages = await extract(data, notice);
-		await ensureFolder(app, ROOT);
-		await ensureFolder(app, `${ROOT}/Sources`);
-		const name = safeName(file.name.replace(/\.pdf$/i, ''));
-		const path = await unusedPath(`${ROOT}/Sources/${name}`, '.pdf', (p) =>
-			app.vault.adapter.exists(p),
-		);
-		await writePreview(app, await app.vault.createBinary(path, data), pages);
+		await writePreview(app, await saveImport(app, file.name, data), pages);
 	});
 }

@@ -12,6 +12,12 @@
 - Minimal plugin with "Check plugin" command, build, lint, deploy script, MIT licence.
 - Slice 1 verified by the owner in Obsidian.
 
-## 0.2.0 — Slice 2 (unverified)
+## 0.2.0 — Slice 2
 - PDF text preview from vault or computer, with page links; Vitest tests and sample PDFs.
 - Removed the "Check plugin" command.
+
+## 0.3.0 — Slice 3 (unverified)
+- Knowledge graph, validator, mock analyser, review window, concept notes with page evidence.
+
+## 0.3.1
+- One-step import from the PDF list; separate import command removed.

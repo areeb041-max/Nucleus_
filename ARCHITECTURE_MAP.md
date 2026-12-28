@@ -1,5 +1,5 @@
 # Architecture Map
-Implemented: `src/main.ts` (commands) → `src/ui/` (pickers) → `src/preview-pdf.ts` (vault workflow) → `src/pdf/` (`extractPdf`, `toBlocks`, `renderPreview`, `safeName`, `unusedPath`; types `PageText`, `Block`, `TextItem`). Only `preview-pdf.ts`, `main.ts` and `ui/` use Obsidian. `scripts/deploy.mjs` copies to the test vault. The rest is planned.
+Implemented: `src/main.ts` → `src/preview-pdf.ts` (preview) and `src/create-notes.ts` (`AIProvider`/`MockProvider` → `validateGraph` → `ReviewModal`/`applyReview` → `writeGraph`). `src/knowledge/types.ts` holds `KnowledgeGraph`. `src/pdf/` extracts text. `writeGraph` includes graph JSON storage via a small `Store` interface. Canvas, Gemini and chunking are planned.
 
 | Planned folder | Responsibility | Slice |
 |---|---|---|
