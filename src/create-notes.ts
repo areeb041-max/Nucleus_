@@ -3,14 +3,13 @@ import { App, Notice, TFile } from 'obsidian';
 import { MockProvider } from './ai/mock-provider';
 import { documentText, GeminiProvider, type ResultCache } from './ai/gemini-provider';
 import { AIError, type AIProvider } from './ai/provider';
-import type { KnowledgeGraph } from './knowledge/types';
 import { validateGraph, GraphError } from './knowledge/validate';
-import { writeGraph } from './output/write-graph';
 import { PdfError } from './pdf/extract';
-import { extract, importTitle, ROOT, saveImport } from './preview-pdf';
+import { extract, importTitle, saveImport } from './preview-pdf';
 import { askToSend } from './review/consent-modal';
-import { ReviewModal } from './review/review-modal';
+import { openReview } from './review/open-review';
 import { geminiFrom, type NucleusSettings } from './settings';
+import type { DraftStore } from './storage/drafts';
 
 function report(error: unknown): void {
 	const known =
@@ -24,7 +23,7 @@ interface Document {
 	/** Current vault path, or empty for a file that is not in the vault yet. */
 	path: string;
 	read(): Promise<ArrayBuffer>;
-	/** Called only after approval, so that cancelling saves nothing. */
+	/** Called once there is a result to review. */
 	keep(data: ArrayBuffer): Promise<TFile>;
 }
 
@@ -34,7 +33,12 @@ interface GeminiOptions {
 }
 
 /** Without settings, the sample provider is used and nothing is sent anywhere. */
-async function createNotes(app: App, document: Document, gemini?: GeminiOptions): Promise<void> {
+async function createNotes(
+	app: App,
+	drafts: DraftStore,
+	document: Document,
+	gemini?: GeminiOptions,
+): Promise<void> {
 	const notice = new Notice('Reading PDF…', 0);
 	try {
 		// Fails early, before any reading, if there is no key.
@@ -73,20 +77,11 @@ async function createNotes(app: App, document: Document, gemini?: GeminiOptions)
 			provider.name,
 			pages,
 		);
-		const save = async (reviewed: KnowledgeGraph) => {
-			const pdf = await document.keep(data);
-			const store = {
-				exists: (path: string) => app.vault.adapter.exists(path),
-				createFolder: (path: string) => app.vault.createFolder(path),
-				create: (path: string, content: string) => app.vault.create(path, content),
-			};
-			const source = { ...reviewed.source, path: pdf.path };
-			const { map } = await writeGraph(store, ROOT, { ...reviewed, source }, (page, from) =>
-				app.fileManager.generateMarkdownLink(pdf, from, `#page=${page}`, `Page ${page}`),
-			);
-			await app.workspace.openLinkText(map, '', true);
-		};
-		new ReviewModal(app, graph, (reviewed) => void save(reviewed).catch(report)).open();
+		// The PDF must be in the vault so that pages can be opened during review.
+		const pdf = await document.keep(data);
+		graph.source.path = pdf.path;
+		const draft = await drafts.create(graph);
+		await openReview(app, draft.id);
 	} catch (error) {
 		report(error);
 	} finally {
@@ -96,10 +91,11 @@ async function createNotes(app: App, document: Document, gemini?: GeminiOptions)
 
 export function createNotesFromVault(
 	app: App,
+	drafts: DraftStore,
 	file: TFile,
 	gemini?: GeminiOptions,
 ): Promise<void> {
-	return createNotes(app, {
+	return createNotes(app, drafts, {
 		title: file.basename,
 		path: file.path,
 		read: () => app.vault.readBinary(file),
@@ -109,10 +105,11 @@ export function createNotesFromVault(
 
 export function createNotesFromComputer(
 	app: App,
+	drafts: DraftStore,
 	file: File,
 	gemini?: GeminiOptions,
 ): Promise<void> {
-	return createNotes(app, {
+	return createNotes(app, drafts, {
 		title: importTitle(file.name),
 		path: '',
 		read: () => file.arrayBuffer(),

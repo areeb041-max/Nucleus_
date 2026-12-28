@@ -74,6 +74,7 @@ export function validateGraph(
 				text: text(statement.text),
 				origin: supported ? origin(statement.origin) : 'inferred',
 				evidence: proof,
+				conflicting: statement.conflicting === true,
 			};
 		});
 		return { id, name: text(item.name), statements, reviewStatus: 'unreviewed' };

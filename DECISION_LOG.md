@@ -245,3 +245,5 @@ Never silently change an accepted requirement.
 | D-048 | AI implements; owner approves and tests |
 | D-049 | Use the installed Node.js 24 LTS instead of 26 |
 | D-050 | Cache Gemini results locally (brought forward from Slice 7); `background` mode rejected because it requires Google to store the request |
+| D-051 | Explanations are bullet points (owner request) |
+| D-052 | Imported PDF is saved when the review opens, not at note creation |

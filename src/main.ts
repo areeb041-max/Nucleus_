@@ -1,7 +1,10 @@
 import { Plugin } from 'obsidian';
 import { createNotesFromComputer, createNotesFromVault } from './create-notes';
-import { importAndPreview, previewVaultPdf } from './preview-pdf';
+import { importAndPreview, previewVaultPdf, ROOT } from './preview-pdf';
+import { pickDraft } from './review/open-review';
+import { REVIEW_VIEW, ReviewView } from './review/review-view';
 import { DEFAULT_SETTINGS, NucleusSettingTab, vaultCache, type NucleusSettings } from './settings';
+import { DraftStore } from './storage/drafts';
 import { PdfPicker } from './ui/pdf-picker';
 
 /** Entry point. Obsidian creates this class when the plugin is enabled. */
@@ -13,6 +16,13 @@ export default class NucleusPlugin extends Plugin {
 	async onload(): Promise<void> {
 		this.cache = vaultCache(this.app, `${this.manifest.dir}/cache`);
 		Object.assign(this.settings, (await this.loadData()) as Partial<NucleusSettings> | null);
+		const drafts = new DraftStore(this.app.vault.adapter, `${this.manifest.dir}/drafts`);
+		this.registerView(REVIEW_VIEW, (leaf) => new ReviewView(leaf, drafts, ROOT));
+		this.addCommand({
+			id: 'resume-review',
+			name: 'Resume a review',
+			callback: () => void pickDraft(this.app, drafts),
+		});
 		this.addSettingTab(new NucleusSettingTab(this.app, this));
 
 		// Commands appear in the command palette (Ctrl+P).
@@ -28,8 +38,8 @@ export default class NucleusPlugin extends Plugin {
 					const gemini = sample ? undefined : { settings: this.settings, cache: this.cache };
 					new PdfPicker(
 						this.app,
-						(file) => void createNotesFromVault(this.app, file, gemini),
-						(file) => void createNotesFromComputer(this.app, file, gemini),
+						(file) => void createNotesFromVault(this.app, drafts, file, gemini),
+						(file) => void createNotesFromComputer(this.app, drafts, file, gemini),
 					).open();
 				},
 			});

@@ -1,5 +1,5 @@
 # Architecture Map
-Implemented: `src/main.ts` → `src/preview-pdf.ts` (preview) and `src/create-notes.ts` (`AIProvider`/`MockProvider` → `validateGraph` → `ReviewModal`/`applyReview` → `writeGraph`). `src/knowledge/types.ts` holds `KnowledgeGraph`. `src/pdf/` extracts text. `writeGraph` includes graph JSON storage via a small `Store` interface. `src/output/canvas.ts` (`buildCanvas`) makes the map. `GeminiProvider` (network call injected; `requestUrl` in `src/settings.ts`) is used after `askToSend` consent. Chunking is planned.
+Implemented: `src/main.ts` → `src/create-notes.ts` (extract → `GeminiProvider`/`MockProvider`, cache, consent → `validateGraph` → `DraftStore.create`) → `ReviewView` (`src/review/review-view.ts`, edits in `draft.ts`) → `finalise` → `writeGraph` (notes, `graph.json`, `Map.canvas`). `src/storage/drafts.ts` saves reviews; `src/settings.ts` holds settings, secret lookup and result cache; `styles.css` styles the view. Chunking is planned.
 
 | Planned folder | Responsibility | Slice |
 |---|---|---|

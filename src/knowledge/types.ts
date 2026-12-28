@@ -24,6 +24,12 @@ export interface Statement {
 	text: string;
 	origin: Origin;
 	evidence: Evidence[];
+	/** The document makes a claim that disagrees with this one. */
+	conflicting?: boolean;
+	/** The user changed the wording, so the quotes may no longer support it. */
+	edited?: boolean;
+	/** The user checked it against the source. */
+	verified?: boolean;
 }
 
 export interface Concept {
@@ -41,6 +47,8 @@ export interface Relationship {
 	origin: Origin;
 	evidence: Evidence[];
 	reviewStatus: ReviewStatus;
+	edited?: boolean;
+	verified?: boolean;
 }
 
 export interface KnowledgeGraph {

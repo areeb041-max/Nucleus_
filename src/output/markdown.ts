@@ -1,4 +1,4 @@
-import type { Concept, Evidence, KnowledgeGraph } from '../knowledge/types';
+import type { Concept, Evidence, KnowledgeGraph, Origin } from '../knowledge/types';
 import { escapeMarkdown } from '../pdf/preview';
 
 export interface Links {
@@ -15,18 +15,27 @@ function notice(analyser: string): string {
 function evidenceLines(evidence: Evidence[], links: Links): string[] {
 	return evidence.map((e) => {
 		const warning = e.quoteFound ? '' : ' **Quote not found on this page.**';
-		return `> “${escapeMarkdown(e.quote)}” (${links.page(e.page)})${warning}`;
+		return `  > “${escapeMarkdown(e.quote)}” (${links.page(e.page)})${warning}`;
 	});
 }
 
+/** Says where a claim comes from, so the reader knows how far to trust it. */
+export function provenance(item: { origin: Origin; edited?: boolean; verified?: boolean }): string {
+	const tags = [item.origin === 'document' ? 'from the document' : 'inferred'];
+	if (item.edited) tags.push('edited by you');
+	if (item.verified) tags.push('verified by you');
+	return tags.join(', ');
+}
+
+const oneLine = (text: string) => escapeMarkdown(text.replace(/\s+/g, ' ').trim());
+
 export function renderConcept(concept: Concept, graph: KnowledgeGraph, links: Links): string {
 	const out = ['---', 'generated-by: Nucleus_', 'review-status: approved', '---', ''];
-	out.push(`# ${escapeMarkdown(concept.name)}`);
-	out.push('', notice(graph.analyser));
+	out.push(`# ${oneLine(concept.name)}`, '', notice(graph.analyser), '');
 
 	for (const statement of concept.statements) {
-		const label = statement.origin === 'document' ? 'From the document' : 'Inferred';
-		out.push('', `**${label}:** ${escapeMarkdown(statement.text)}`, '');
+		const conflict = statement.conflicting ? ' **Conflicting claim.**' : '';
+		out.push(`- ${oneLine(statement.text)} *(${provenance(statement)})*${conflict}`);
 		out.push(...evidenceLines(statement.evidence, links));
 	}
 
@@ -35,9 +44,10 @@ export function renderConcept(concept: Concept, graph: KnowledgeGraph, links: Li
 	);
 	if (related.length) out.push('', '## Relationships', '');
 	for (const r of related) {
-		const note = r.origin === 'inferred' ? ' (inferred)' : '';
-		out.push(`- ${links.concept(r.from)} ${escapeMarkdown(r.label)} ${links.concept(r.to)}${note}`);
-		out.push(...evidenceLines(r.evidence, links).map((line) => `  ${line}`));
+		out.push(
+			`- ${links.concept(r.from)} ${oneLine(r.label)} ${links.concept(r.to)} *(${provenance(r)})*`,
+		);
+		out.push(...evidenceLines(r.evidence, links));
 	}
 	return `${out.join('\n')}\n`;
 }

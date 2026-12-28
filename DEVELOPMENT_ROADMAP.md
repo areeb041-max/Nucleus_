@@ -37,7 +37,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: format tests, open and rearrange. Accept: matches approved items, no overlap on test graph.
 - Complexity low–medium; 1–2 sessions.
 
-## Slice 5: Real analysis with Gemini — Implemented, awaiting verification
+## Slice 5: Real analysis with Gemini — Verified (owner reported)
 - Objective: replace mock for short PDFs. Result: enter key, test, confirm disclosure, analyse.
 - Include: settings, SecretStorage, provider interface, schema, prompt, quote checking, origin labels, error/quota messages. Exclude: chunking, other providers.
 - Files: `src/ai/`, `src/settings.ts`.
@@ -45,7 +45,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: recorded responses; live bad key and 5-page PDF. Accept: valid results, bad quotes flagged, nothing sent without confirmation.
 - Complexity high; 2–3 sessions.
 
-## Slice 6: Full review workspace — Planned
+## Slice 6: Full review workspace — Implemented, awaiting verification
 - Objective: real human control. Result: split view of items, evidence, preview.
 - Include: edit, approve, reject, delete, verify, conflicting statements, saved progress. Exclude: drag graph editing.
 - Files: `src/review/`, `styles.css`.

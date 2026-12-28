@@ -52,7 +52,7 @@ export function buildCanvas(graph: KnowledgeGraph, notePaths: ReadonlyMap<string
 			fromSide: sides[0],
 			toNode: link.to,
 			toSide: sides[1],
-			label: link.origin === 'inferred' ? `${link.label} (inferred)` : link.label,
+			label: link.origin === 'inferred' && !link.verified ? `${link.label} (inferred)` : link.label,
 		});
 	}
 	return { nodes, edges };

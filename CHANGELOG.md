@@ -33,3 +33,6 @@
 
 ## 0.5.2
 - Longer time limit, saved results, depth setting, improved prompt.
+
+## 0.6.0 — Slice 6 (unverified)
+- Review workspace, saved reviews, bullet-point explanations, conflicting-claim flag.

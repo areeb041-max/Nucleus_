@@ -16,7 +16,7 @@ if (!config?.isDirectory()) fail(`"${vault}" is not an Obsidian vault.`);
 
 const target = path.join(vault, '.obsidian', 'plugins', 'nucleus');
 await mkdir(target, { recursive: true });
-for (const file of ['main.js', 'manifest.json']) {
+for (const file of ['main.js', 'manifest.json', 'styles.css']) {
 	await copyFile(file, path.join(target, file));
 }
 console.log(`Copied plugin to ${target}`);

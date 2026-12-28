@@ -3,7 +3,8 @@ import { MockProvider } from '../src/ai/mock-provider';
 import { GraphError, validateGraph } from '../src/knowledge/validate';
 import { writeGraph, type Store } from '../src/output/write-graph';
 import type { PageText } from '../src/pdf/extract';
-import { applyReview } from '../src/review/apply-review';
+import type { KnowledgeGraph } from '../src/knowledge/types';
+import { finalise } from '../src/review/draft';
 
 const pages: PageText[] = [
 	{
@@ -17,6 +18,12 @@ const pages: PageText[] = [
 	},
 ];
 const source = { path: 'a.pdf', title: 'Doc', pageCount: 1 };
+
+function applyReview(graph: KnowledgeGraph, concepts: Set<string>, links: Set<string>) {
+	for (const c of graph.concepts) if (concepts.has(c.id)) c.reviewStatus = 'approved';
+	for (const r of graph.relationships) if (links.has(r.id)) r.reviewStatus = 'approved';
+	return finalise(graph);
+}
 
 async function sample() {
 	const mock = new MockProvider();
@@ -89,6 +96,6 @@ describe('output', () => {
 	it('links approved concepts to each other', async () => {
 		const { files, store } = fakeStore();
 		await writeGraph(store, 'N', applyReview(await sample(), new Set(['c1', 'c2']), new Set(['r1'])), link);
-		expect(files.get('N/Doc/Concepts/Light.md')).toContain('[[N/Doc/Concepts/Sugar|Sugar]] (inferred)');
+		expect(files.get('N/Doc/Concepts/Light.md')).toContain('[[N/Doc/Concepts/Sugar|Sugar]] *(inferred)*');
 	});
 });
