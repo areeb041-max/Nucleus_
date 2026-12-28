@@ -1,16 +1,20 @@
 // Connects analysis, review and output to the vault.
 import { App, Notice, TFile } from 'obsidian';
 import { MockProvider } from './ai/mock-provider';
-import type { AIProvider } from './ai/provider';
+import { documentText } from './ai/gemini-provider';
+import { AIError, type AIProvider } from './ai/provider';
 import type { KnowledgeGraph } from './knowledge/types';
 import { validateGraph, GraphError } from './knowledge/validate';
 import { writeGraph } from './output/write-graph';
 import { PdfError } from './pdf/extract';
 import { extract, importTitle, ROOT, saveImport } from './preview-pdf';
+import { askToSend } from './review/consent-modal';
 import { ReviewModal } from './review/review-modal';
+import { geminiFrom, type NucleusSettings } from './settings';
 
 function report(error: unknown): void {
-	const known = error instanceof PdfError || error instanceof GraphError;
+	const known =
+		error instanceof PdfError || error instanceof GraphError || error instanceof AIError;
 	if (!known) console.error(error);
 	new Notice(known ? error.message : 'Something went wrong while creating notes.', 10000);
 }
@@ -24,14 +28,36 @@ interface Document {
 	keep(data: ArrayBuffer): Promise<TFile>;
 }
 
-async function createNotes(app: App, document: Document): Promise<void> {
-	const provider: AIProvider = new MockProvider();
+/** Without settings, the sample provider is used and nothing is sent anywhere. */
+async function createNotes(app: App, document: Document, gemini?: NucleusSettings): Promise<void> {
 	const notice = new Notice('Reading PDF…', 0);
 	try {
+		// Fails early, before any reading, if there is no key.
+		const provider: AIProvider = gemini ? geminiFrom(app, gemini) : new MockProvider();
 		const data = await document.read();
 		const pages = await extract(data, notice);
+		if (gemini) {
+			const agreed = await askToSend(app, {
+				title: document.title,
+				model: provider.name,
+				pages: pages.length,
+				characters: documentText(pages).length,
+			});
+			if (!agreed) return;
+		}
+		const started = Date.now();
+		const tick = () => {
+			const seconds = Math.round((Date.now() - started) / 1000);
+			notice.setMessage(`Waiting for Gemini… ${seconds} seconds`);
+		};
+		let timer: number | undefined;
+		if (gemini) {
+			tick();
+			timer = window.setInterval(tick, 1000);
+		}
+		const raw = await provider.analyse(pages).finally(() => window.clearInterval(timer));
 		const graph = validateGraph(
-			await provider.analyse(pages),
+			raw,
 			{ path: document.path, title: document.title, pageCount: pages.length },
 			provider.name,
 			pages,
@@ -57,20 +83,28 @@ async function createNotes(app: App, document: Document): Promise<void> {
 	}
 }
 
-export function createNotesFromVault(app: App, file: TFile): Promise<void> {
+export function createNotesFromVault(
+	app: App,
+	file: TFile,
+	gemini?: NucleusSettings,
+): Promise<void> {
 	return createNotes(app, {
 		title: file.basename,
 		path: file.path,
 		read: () => app.vault.readBinary(file),
 		keep: () => Promise.resolve(file),
-	});
+	}, gemini);
 }
 
-export function createNotesFromComputer(app: App, file: File): Promise<void> {
+export function createNotesFromComputer(
+	app: App,
+	file: File,
+	gemini?: NucleusSettings,
+): Promise<void> {
 	return createNotes(app, {
 		title: importTitle(file.name),
 		path: '',
 		read: () => file.arrayBuffer(),
 		keep: (data) => saveImport(app, file.name, data),
-	});
+	}, gemini);
 }

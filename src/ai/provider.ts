@@ -5,3 +5,6 @@ export interface AIProvider {
 	readonly name: string;
 	analyse(pages: PageText[]): Promise<unknown>;
 }
+
+/** A failure whose message is safe and useful to show to the user. */
+export class AIError extends Error {}

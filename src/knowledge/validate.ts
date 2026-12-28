@@ -29,7 +29,16 @@ function origin(value: unknown): Origin {
 	return value === 'document' ? 'document' : 'inferred';
 }
 
-const squash = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+// Ignores differences in spacing, capitals, ligatures and quote or dash styles.
+const squash = (s: string) =>
+	s
+		.normalize('NFKC')
+		.replace(/[‘’]/g, "'")
+		.replace(/[“”]/g, '"')
+		.replace(/[‐-―]/g, '-')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.toLowerCase();
 
 /** Builds a graph from raw analyser output. Invalid relationships are dropped. */
 export function validateGraph(

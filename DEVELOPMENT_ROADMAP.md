@@ -29,7 +29,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: validator tests, reject an item, run twice. Accept: only approved notes, working links and pages, no overwrite.
 - Complexity medium–high; 2–3 sessions.
 
-## Slice 4: Knowledge map — Implemented, awaiting verification
+## Slice 4: Knowledge map — Verified
 - Objective: Canvas from approved graph. Result: labelled map opening notes.
 - Include: `.canvas` generation, simple layout. Exclude: other layouts, customization.
 - Files: `src/output/canvas.ts`, tests.
@@ -37,7 +37,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: format tests, open and rearrange. Accept: matches approved items, no overlap on test graph.
 - Complexity low–medium; 1–2 sessions.
 
-## Slice 5: Real analysis with Gemini — Planned
+## Slice 5: Real analysis with Gemini — Implemented, awaiting verification
 - Objective: replace mock for short PDFs. Result: enter key, test, confirm disclosure, analyse.
 - Include: settings, SecretStorage, provider interface, schema, prompt, quote checking, origin labels, error/quota messages. Exclude: chunking, other providers.
 - Files: `src/ai/`, `src/settings.ts`.

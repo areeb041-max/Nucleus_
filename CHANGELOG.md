@@ -22,5 +22,11 @@
 ## 0.3.1
 - One-step import from the PDF list; separate import command removed.
 
-## 0.4.0 — Slice 4 (unverified)
+## 0.4.0 — Slice 4
 - Canvas knowledge map with grid layout; opens after notes are created.
+
+## 0.5.0 — Slice 5 (unverified)
+- Gemini analysis with settings, secure key storage, connection test, consent window and error messages.
+
+## 0.5.1
+- Waiting timer, time limit and lower thinking level for faster replies.
