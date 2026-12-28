@@ -1,5 +1,6 @@
 import type { KnowledgeGraph } from '../knowledge/types';
 import { safeName, unusedPath } from '../pdf/paths';
+import { buildCanvas } from './canvas';
 import { renderConcept, renderIndex } from './markdown';
 
 /** The few vault operations needed here, so this can be tested without Obsidian. */
@@ -15,7 +16,7 @@ export async function writeGraph(
 	root: string,
 	graph: KnowledgeGraph,
 	pageLink: (page: number, fromNote: string) => string,
-): Promise<string> {
+): Promise<{ index: string; map: string }> {
 	if (!(await store.exists(root))) await store.createFolder(root);
 	const folder = await unusedPath(
 		`${root}/${safeName(graph.source.title)}`, '', (path) => store.exists(path),
@@ -47,7 +48,12 @@ export async function writeGraph(
 		const path = files.get(concept.id)?.path ?? '';
 		await store.create(path, renderConcept(concept, graph, links(path)));
 	}
+	const map = `${folder}/Map.canvas`;
+	const paths = new Map([...files].map(([id, file]) => [id, file.path]));
+	await store.create(map, JSON.stringify(buildCanvas(graph, paths), null, '\t'));
+
 	const index = `${folder}/Index.md`;
-	await store.create(index, renderIndex(graph, links(index)));
-	return index;
+	const mapLink = `\n[[${map}|Open the knowledge map]]\n`;
+	await store.create(index, renderIndex(graph, links(index)) + mapLink);
+	return { index, map };
 }

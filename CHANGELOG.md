@@ -16,8 +16,11 @@
 - PDF text preview from vault or computer, with page links; Vitest tests and sample PDFs.
 - Removed the "Check plugin" command.
 
-## 0.3.0 — Slice 3 (unverified)
+## 0.3.0 — Slice 3
 - Knowledge graph, validator, mock analyser, review window, concept notes with page evidence.
 
 ## 0.3.1
 - One-step import from the PDF list; separate import command removed.
+
+## 0.4.0 — Slice 4 (unverified)
+- Canvas knowledge map with grid layout; opens after notes are created.

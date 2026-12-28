@@ -1,5 +1,5 @@
 # Architecture Map
-Implemented: `src/main.ts` → `src/preview-pdf.ts` (preview) and `src/create-notes.ts` (`AIProvider`/`MockProvider` → `validateGraph` → `ReviewModal`/`applyReview` → `writeGraph`). `src/knowledge/types.ts` holds `KnowledgeGraph`. `src/pdf/` extracts text. `writeGraph` includes graph JSON storage via a small `Store` interface. Canvas, Gemini and chunking are planned.
+Implemented: `src/main.ts` → `src/preview-pdf.ts` (preview) and `src/create-notes.ts` (`AIProvider`/`MockProvider` → `validateGraph` → `ReviewModal`/`applyReview` → `writeGraph`). `src/knowledge/types.ts` holds `KnowledgeGraph`. `src/pdf/` extracts text. `writeGraph` includes graph JSON storage via a small `Store` interface. `src/output/canvas.ts` (`buildCanvas`) makes the map. Gemini and chunking are planned.
 
 | Planned folder | Responsibility | Slice |
 |---|---|---|

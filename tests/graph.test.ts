@@ -79,11 +79,11 @@ describe('output', () => {
 	it('writes notes only for approved items and never overwrites', async () => {
 		const { files, store } = fakeStore();
 		const reviewed = applyReview(await sample(), new Set(['c2']), new Set());
-		expect(await writeGraph(store, 'N', reviewed, link)).toBe('N/Doc/Index.md');
+		expect(await writeGraph(store, 'N', reviewed, link)).toMatchObject({ index: 'N/Doc/Index.md', map: 'N/Doc/Map.canvas' });
 		expect(files.has('N/Doc/Concepts/Sugar.md')).toBe(true);
 		expect(files.has('N/Doc/Concepts/Light.md')).toBe(false);
 		expect(files.get('N/Doc/Concepts/Sugar.md')).toContain('Sugar stores \\[energy\\].');
-		expect(await writeGraph(store, 'N', reviewed, link)).toBe('N/Doc 2/Index.md');
+		expect(await writeGraph(store, 'N', reviewed, link)).toMatchObject({ index: 'N/Doc 2/Index.md' });
 	});
 
 	it('links approved concepts to each other', async () => {

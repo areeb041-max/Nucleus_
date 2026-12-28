@@ -44,10 +44,10 @@ async function createNotes(app: App, document: Document): Promise<void> {
 				create: (path: string, content: string) => app.vault.create(path, content),
 			};
 			const source = { ...reviewed.source, path: pdf.path };
-			const index = await writeGraph(store, ROOT, { ...reviewed, source }, (page, from) =>
+			const { map } = await writeGraph(store, ROOT, { ...reviewed, source }, (page, from) =>
 				app.fileManager.generateMarkdownLink(pdf, from, `#page=${page}`, `Page ${page}`),
 			);
-			await app.workspace.openLinkText(index, '', true);
+			await app.workspace.openLinkText(map, '', true);
 		};
 		new ReviewModal(app, graph, (reviewed) => void save(reviewed).catch(report)).open();
 	} catch (error) {

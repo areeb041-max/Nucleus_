@@ -1,5 +1,4 @@
 # Next Steps
-**Owner:** `npm ci`, `npm test`, `npm run deploy`; test Slice 3 with `tests/fixtures/concepts.pdf`; then commit `feat: review sample concepts and create notes (slice 3)` and push.
+**Owner:** `npm test`, `npm run deploy`, check the map; commit `feat: generate knowledge map canvas (slice 4)` and push.
 
-**After verification:** present the Slice 4 (Canvas) plan and get approval.
-Blockers: owner test results.
+**After verification:** present the Slice 5 (Gemini) plan and get approval.

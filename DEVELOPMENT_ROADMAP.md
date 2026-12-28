@@ -21,7 +21,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: single-column, two-column, table, scanned, broken PDFs. Accept: pages match viewer; clear errors.
 - Complexity medium; 2 sessions.
 
-## Slice 3: PDF to approved notes, mock AI — Implemented, awaiting verification
+## Slice 3: PDF to approved notes, mock AI — Verified (owner reported)
 - Objective: first end-to-end path at no cost. Result: approve/reject sample concepts, get linked notes.
 - Include: graph model, validator, labelled mock analyser, simple review list, graph JSON, notes with page evidence. Exclude: real AI, text editing, Canvas.
 - Files: `src/knowledge/`, `src/ai/mock-provider.ts`, `src/review/review-modal.ts`, `src/output/markdown.ts`, `src/storage/`.
@@ -29,7 +29,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: validator tests, reject an item, run twice. Accept: only approved notes, working links and pages, no overwrite.
 - Complexity medium–high; 2–3 sessions.
 
-## Slice 4: Knowledge map — Planned
+## Slice 4: Knowledge map — Implemented, awaiting verification
 - Objective: Canvas from approved graph. Result: labelled map opening notes.
 - Include: `.canvas` generation, simple layout. Exclude: other layouts, customization.
 - Files: `src/output/canvas.ts`, tests.
