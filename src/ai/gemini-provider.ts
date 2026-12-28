@@ -3,10 +3,12 @@ import type { PageText } from '../pdf/extract';
 import { AIError, type AIProvider } from './provider';
 
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
-/** Longer documents need chunking, which is not built yet. */
-export const MAX_PAGES = 40;
-export const MAX_CHARACTERS = 120_000;
-export const TIMEOUT_MS = 600_000;
+/** Longer requests and deeper analysis are given more time: about 6 to 30 minutes. */
+export function timeoutFor(characters: number, depth: Depth): number {
+	const factor = { low: 0.75, medium: 1, high: 1.5 }[depth];
+	const minutes = (8 + characters / 1500) * factor;
+	return Math.round(Math.min(30, minutes)) * 60_000;
+}
 
 /** How long the model may reason: higher is slower and usually better. */
 export type Depth = 'low' | 'medium' | 'high';
@@ -86,9 +88,12 @@ function explain(response: HttpResponse, model: string): AIError {
 		return new AIError(`Gemini has no model called "${model}". Change it in the plugin settings.`);
 	}
 	if (status === 429) {
-		return new AIError('Gemini usage limit reached. Wait a while, or check your limits in AI Studio.');
+		return new AIError(
+			'Gemini usage limit reached. Wait a while, or check your limits in AI Studio.',
+			true,
+		);
 	}
-	if (status >= 500) return new AIError('Gemini is busy or unavailable. Try again later.');
+	if (status >= 500) return new AIError('Gemini is busy or unavailable. Try again later.', true);
 	return new AIError(`Gemini refused the request (${status}). ${message.slice(0, 200)}`);
 }
 
@@ -105,22 +110,23 @@ export class GeminiProvider implements AIProvider {
 		private readonly key: string,
 		readonly name: string,
 		private readonly send: Send,
-		private readonly timeoutMs = TIMEOUT_MS,
+		/** Fixes the limit, for tests. Normally it depends on the request. */
+		private readonly timeoutMs?: number,
 		private readonly depth: Depth = 'medium',
 		private readonly cache?: ResultCache,
 	) {}
 
 	/** The network call cannot be cancelled, so it carries on after the time limit. */
-	private withLimit(reply: Promise<HttpResponse>): Promise<HttpResponse> {
+	private withLimit(reply: Promise<HttpResponse>, limit: number): Promise<HttpResponse> {
 		return new Promise((resolve, reject) => {
 			const timer = setTimeout(() => {
-				const minutes = Math.round(this.timeoutMs / 60_000);
+				const minutes = Math.round(limit / 60_000);
 				reject(
 					new AIError(
 						`No reply after ${minutes} minutes. If one arrives while Obsidian is open, it is saved: run the command again.`,
 					),
 				);
-			}, this.timeoutMs);
+			}, limit);
 			reply
 				.then(resolve, () => {
 					reject(new AIError('Could not reach Gemini. Check your internet connection.'));
@@ -168,7 +174,7 @@ export class GeminiProvider implements AIProvider {
 	/** A tiny request that checks the key and model. Sends no document. */
 	async test(): Promise<void> {
 		const input = 'Reply with the single word OK.';
-		this.read(await this.withLimit(this.post({ input }, 'low')));
+		this.read(await this.withLimit(this.post({ input }, 'low'), this.timeoutMs ?? 120_000));
 	}
 
 	/** Identifies a request by everything that can change its result. */
@@ -178,9 +184,8 @@ export class GeminiProvider implements AIProvider {
 		return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 	}
 
-	/** A result saved earlier for exactly this request, if any. Sends nothing. */
-	async saved(pages: PageText[]): Promise<unknown> {
-		const value = await this.cache?.read(await this.keyFor(documentText(pages)));
+	async saved(pages: PageText[], preamble = ''): Promise<unknown> {
+		const value = await this.cache?.read(await this.keyFor(preamble + documentText(pages)));
 		return value ? parse(value) : undefined;
 	}
 
@@ -191,13 +196,10 @@ export class GeminiProvider implements AIProvider {
 		if (result.concepts?.length) await this.cache?.write(key, output);
 	}
 
-	async analyse(pages: PageText[]): Promise<unknown> {
-		const saved = await this.saved(pages);
+	async analyse(pages: PageText[], preamble = ''): Promise<unknown> {
+		const saved = await this.saved(pages, preamble);
 		if (saved !== undefined) return saved;
-		const input = documentText(pages);
-		if (pages.length > MAX_PAGES || input.length > MAX_CHARACTERS) {
-			throw new AIError(`This PDF is too long for now (limit: ${MAX_PAGES} pages).`);
-		}
+		const input = preamble + documentText(pages);
 		const key = await this.keyFor(input);
 		let reply = pending.get(key);
 		if (!reply) {
@@ -210,13 +212,11 @@ export class GeminiProvider implements AIProvider {
 				this.depth,
 			);
 			pending.set(key, reply);
-			void reply
-				.then((response) => this.keep(key, response))
-				.catch(() => {
-					// Reported to whoever is still waiting.
-				})
-				.finally(() => pending.delete(key));
+			const done = () => void pending.delete(key);
+			// Failures are reported to whoever is still waiting.
+			void reply.then((response) => this.keep(key, response).then(done, done), done);
 		}
-		return parse(this.read(await this.withLimit(reply)));
+		const limit = this.timeoutMs ?? timeoutFor(input.length, this.depth);
+		return parse(this.read(await this.withLimit(reply, limit)));
 	}
 }

@@ -1,5 +1,5 @@
 # Architecture Map
-Implemented: `src/main.ts` → `src/create-notes.ts` (extract → `GeminiProvider`/`MockProvider`, cache, consent → `validateGraph` → `DraftStore.create`) → `ReviewView` (`src/review/review-view.ts`, edits in `draft.ts`) → `finalise` → `writeGraph` (notes, `graph.json`, `Map.canvas`). `src/storage/drafts.ts` saves reviews; `src/settings.ts` holds settings, secret lookup and result cache; `styles.css` styles the view. Chunking is planned.
+Implemented: `src/main.ts` → `src/create-notes.ts` (extract → `GeminiProvider`/`MockProvider`, cache, consent → `validateGraph` → `DraftStore.create`) → `ReviewView` (`src/review/review-view.ts`, edits in `draft.ts`) → `finalise` → `writeGraph` (notes, `graph.json`, `Map.canvas`). `src/storage/drafts.ts` saves reviews; `src/settings.ts` holds settings, secret lookup and result cache; `styles.css` styles the view. `src/core/processing.ts` sits between `create-notes` and the provider: `splitPages`, `countSaved`, `analyseInParts`, `merge`.
 
 | Planned folder | Responsibility | Slice |
 |---|---|---|

@@ -45,7 +45,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: recorded responses; live bad key and 5-page PDF. Accept: valid results, bad quotes flagged, nothing sent without confirmation.
 - Complexity high; 2–3 sessions.
 
-## Slice 6: Full review workspace — Implemented, awaiting verification
+## Slice 6: Full review workspace — Verified
 - Objective: real human control. Result: split view of items, evidence, preview.
 - Include: edit, approve, reject, delete, verify, conflicting statements, saved progress. Exclude: drag graph editing.
 - Files: `src/review/`, `styles.css`.
@@ -53,7 +53,7 @@ Done (owner reported): Obsidian, test vault, VS Code, GitHub account, GitHub Des
 - Test: edit/close/reopen/generate; delete a connected concept. Accept: edits survive restart and match output.
 - Complexity high; 3 sessions.
 
-## Slice 7: Longer documents and recovery — Planned
+## Slice 7: Longer documents and recovery — Implemented, awaiting verification
 - Objective: reliable 5–30 pages. Result: progress, cancel, resume.
 - Include: chunking, exact-match merge, limited retries, cached chunks, request count before sending. Exclude: 500+ pages.
 - Files: `src/core/processing.ts`, `src/storage/cache.ts`.

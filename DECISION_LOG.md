@@ -247,3 +247,5 @@ Never silently change an accepted requirement.
 | D-050 | Cache Gemini results locally (brought forward from Slice 7); `background` mode rejected because it requires Google to store the request |
 | D-051 | Explanations are bullet points (owner request) |
 | D-052 | Imported PDF is saved when the review opens, not at note creation |
+| D-053 | Parts of ~15,000 characters; time limit varies with request size and depth; progress within a part is an estimate |
+| D-054 | Owner: user chooses 6–10 parts, also for short PDFs (limited by page count). Replaces automatic size-based splitting |

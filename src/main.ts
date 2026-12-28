@@ -1,5 +1,5 @@
 import { Plugin } from 'obsidian';
-import { createNotesFromComputer, createNotesFromVault } from './create-notes';
+import { cancelAnalysis, createNotesFromComputer, createNotesFromVault, type Status } from './create-notes';
 import { importAndPreview, previewVaultPdf, ROOT } from './preview-pdf';
 import { pickDraft } from './review/open-review';
 import { REVIEW_VIEW, ReviewView } from './review/review-view';
@@ -23,6 +23,26 @@ export default class NucleusPlugin extends Plugin {
 			name: 'Resume a review',
 			callback: () => void pickDraft(this.app, drafts),
 		});
+		// Progress stays in the status bar, where a stray click cannot lose it unnoticed.
+		const bar = this.addStatusBarItem();
+		bar.addClass('mod-clickable');
+		bar.hide();
+		bar.addClass('nucleus-status');
+		bar.setAttribute('aria-label', 'Click to cancel the analysis');
+		const meter = bar.createEl('progress');
+		meter.max = 1;
+		const label = bar.createSpan();
+		bar.addEventListener('click', cancelAnalysis);
+		const status: Status = {
+			show: (text, done) => {
+				meter.value = done;
+				label.setText(text);
+				bar.show();
+			},
+			clear: () => bar.hide(),
+		};
+		this.register(cancelAnalysis);
+		this.addCommand({ id: 'cancel-analysis', name: 'Cancel analysis', callback: cancelAnalysis });
 		this.addSettingTab(new NucleusSettingTab(this.app, this));
 
 		// Commands appear in the command palette (Ctrl+P).
@@ -35,7 +55,9 @@ export default class NucleusPlugin extends Plugin {
 				id,
 				name,
 				callback: () => {
-					const gemini = sample ? undefined : { settings: this.settings, cache: this.cache };
+					const gemini = sample
+					? undefined
+					: { settings: this.settings, cache: this.cache, status };
 					new PdfPicker(
 						this.app,
 						(file) => void createNotesFromVault(this.app, drafts, file, gemini),

@@ -68,3 +68,19 @@ export function finalise(graph: KnowledgeGraph): KnowledgeGraph {
 		})),
 	};
 }
+
+/** A rough key for spotting names such as "Cell membrane" and "Cell membranes". */
+function loose(name: string): string {
+	return name
+		.toLowerCase()
+		.replace(/\([^)]*\)/g, '')
+		.replace(/[^\p{L}\p{N}]+/gu, ' ')
+		.trim()
+		.replace(/(?<=\p{L}{3})s\b/gu, '');
+}
+
+/** Other concepts that may be the same one. They are only pointed out, never merged. */
+export function similarTo(graph: KnowledgeGraph, concept: Concept): Concept[] {
+	const key = loose(concept.name);
+	return graph.concepts.filter((c) => c !== concept && key !== '' && loose(c.name) === key);
+}

@@ -1,4 +1,4 @@
 # Next Steps
-**Owner:** remove the two old review files, install 0.6.0, test the review tab; commit `feat: add review workspace (slice 6)` and push.
+**Owner:** install 0.7.0, test cancel and resume on a long non-private PDF; commit `feat: process longer documents with resume (slice 7)` and push.
 
-**After verification:** present the Slice 7 plan (longer documents and recovery) and get approval.
+**After verification:** present the Slice 8 (release readiness) plan and get approval.

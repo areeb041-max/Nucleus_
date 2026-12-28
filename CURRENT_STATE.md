@@ -1,20 +1,19 @@
 # Current State (2026-12-28)
-- Last completed slice: Slice 5 (owner: works; speed is the remaining complaint)
-- Current: Slice 6, Implemented and tested by AI; awaiting owner verification (version 0.6.0)
-- Implemented: review tab (`src/review/review-view.ts`): edit names, points and labels; approve, reject, delete; mark verified; conflicting flag; open PDF page; note preview; autosaved drafts in the plugin folder `drafts/`; "Resume a review" command. Explanations are bullet points (prompt and notes)
-- Removed: `src/review/review-modal.ts`, `src/review/apply-review.ts`
-- Behaviour change: an imported PDF is now saved to the vault when the review opens (needed to check pages)
-- Tested: 47 tests; build passes; lint 0 errors, 7 style warnings; review screen run in a simulated DOM
-- Not verified: the review tab in Obsidian; bullet quality with the real API
+- Last completed slice: Slice 6 (owner verified)
+- Current: Slice 7 adjustments (version 0.7.2), awaiting owner verification
+- Added: `src/core/processing.ts` (user-chosen 6–10 parts by slider, fewer if the PDF has fewer pages; whole pages only; preselects the choice with most saved parts; merge, two retries, cancel); size-based time limit; status bar loading bar (estimate within a part); similar-name hint; `tests/fixtures/long.pdf`
+- Resume = run the same command again; finished parts come from the cache
+- Tested: 61 tests; build passes; lint 0 errors, 8 style warnings; cancel/resume with slider choice checked with a stubbed API
+- Not verified: in Obsidian or with the real API
 - Git: `D:\Nucleus_`; recent commits not confirmed
 - Environment: Node 24.21.0, npm 11.19.0, test vault `D:\Dev\NucleusTest`
 
 ## Known limitations
-- Cannot add new concepts or relationships. No undo.
-- Drafts and cached results live in the plugin folder, so uninstalling the plugin removes them.
-- 40-page limit; no chunking or automatic retry. Gemini can be slow or busy.
-- Quote checking confirms presence on the page, not support for the claim.
-- PDF extraction is heuristic; scanned pages are not read.
+- About 200 pages of text maximum. A single page over the part size is sent whole.
+- Only identical concept names merge; relationships between parts rely on the model reusing names.
+- Cancel stops waiting; a request already sent still completes and uses quota.
+- No new concepts in review, no undo, scanned pages not read, quote checks confirm presence only.
+- Cache and drafts are in the plugin folder.
 
 ## Open items
 - `Nucleus_` underscore versus directory naming rules.

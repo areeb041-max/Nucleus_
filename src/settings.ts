@@ -2,7 +2,6 @@ import { App, Notice, PluginSettingTab, requestUrl, SecretComponent, Setting } f
 import {
 	DEFAULT_MODEL,
 	GeminiProvider,
-	TIMEOUT_MS,
 	type Depth,
 	type ResultCache,
 	type Send,
@@ -53,7 +52,7 @@ export function geminiFrom(
 		key.trim(),
 		settings.model.trim() || DEFAULT_MODEL,
 		send,
-		TIMEOUT_MS,
+		undefined,
 		settings.depth,
 		cache,
 	);

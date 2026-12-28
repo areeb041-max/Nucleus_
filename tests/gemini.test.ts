@@ -129,10 +129,4 @@ describe('Gemini provider', () => {
 		expect(seen[0]?.body).toContain('"thinking_level":"medium"');
 	});
 
-	it('refuses long documents without sending them', async () => {
-		const seen: HttpRequest[] = [];
-		const long = Array.from({ length: 41 }, (_, i) => ({ pageNumber: i + 1, blocks: [] }));
-		await expect(provider(completed('{}'), seen).analyse(long)).rejects.toThrow('too long');
-		expect(seen).toHaveLength(0);
-	});
 });

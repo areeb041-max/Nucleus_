@@ -34,5 +34,14 @@
 ## 0.5.2
 - Longer time limit, saved results, depth setting, improved prompt.
 
-## 0.6.0 — Slice 6 (unverified)
+## 0.6.0 — Slice 6
 - Review workspace, saved reviews, bullet-point explanations, conflicting-claim flag.
+
+## 0.7.0 — Slice 7 (unverified)
+- Longer documents in parts, resume, cancel, limited retries, similar-name hint.
+
+## 0.7.1
+- Smaller parts, size-based time limit, loading bar.
+
+## 0.7.2
+- Parts slider (6–10) on the confirmation window; resume preselects the saved choice.

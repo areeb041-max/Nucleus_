@@ -207,6 +207,14 @@ export class ReviewView extends ItemView {
 			this.relabel(graph);
 		});
 
+		const similar = edit.similarTo(graph, concept);
+		if (similar.length) {
+			el.createEl('p', {
+				text: `Possibly the same as: ${similar.map((c) => c.name).join(', ')}. Delete or reject one if so.`,
+				cls: 'nucleus-muted',
+			});
+		}
+
 		el.createEl('h4', { text: 'Explanation' });
 		for (const statement of concept.statements) {
 			const card = el.createDiv({ cls: 'nucleus-statement' });

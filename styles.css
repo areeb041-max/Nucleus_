@@ -12,3 +12,5 @@ textarea.nucleus-field { min-height: 4em; resize: vertical; }
 .nucleus-verify { display: block; margin-bottom: var(--size-4-2); }
 .nucleus-muted { color: var(--text-muted); font-size: var(--font-ui-small); }
 .nucleus-preview { padding: var(--size-4-3); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
+.nucleus-status { gap: var(--size-4-2); }
+.nucleus-status progress { width: 120px; height: 8px; accent-color: var(--interactive-accent); }
