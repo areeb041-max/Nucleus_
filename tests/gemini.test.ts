@@ -71,17 +71,62 @@ describe('Gemini provider', () => {
 
 	it('stops waiting after the time limit', async () => {
 		const silent = new GeminiProvider('k', 'm', () => new Promise(() => {}), 10);
-		await expect(silent.test()).rejects.toThrow('did not reply');
+		await expect(silent.test()).rejects.toThrow('No reply');
 	});
 
-	it('asks Gemini 3 models to think less', async () => {
+	const memory = () => {
+		const values = new Map<string, string>();
+		return {
+			values,
+			read: (key: string) => Promise.resolve(values.get(key) ?? null),
+			write: (key: string, value: string) => {
+				values.set(key, value);
+				return Promise.resolve();
+			},
+		};
+	};
+	const counting = (cache: ReturnType<typeof memory>, depth: 'medium' | 'high', calls: string[], delay = 0, limit = 1000) =>
+		new GeminiProvider('k', 'm', () => {
+			calls.push('sent');
+			return new Promise((resolve) => setTimeout(() => resolve(completed(JSON.stringify(answer))), delay));
+		}, limit, depth, cache);
+
+	it('reuses a saved result, but not across depths', async () => {
+		const cache = memory();
+		const calls: string[] = [];
+		await counting(cache, 'medium', calls).analyse(pages);
+		expect(await counting(cache, 'medium', calls).analyse(pages)).toEqual(answer);
+		expect(calls).toHaveLength(1);
+		await counting(cache, 'high', calls).analyse(pages);
+		expect(calls).toHaveLength(2);
+	});
+
+	it('saves a reply that arrives after the time limit', async () => {
+		const cache = memory();
+		const calls: string[] = [];
+		const gemini = counting(cache, 'medium', calls, 30, 5);
+		await expect(gemini.analyse(pages)).rejects.toThrow('No reply');
+		await new Promise((r) => setTimeout(r, 60));
+		expect(await gemini.saved(pages)).toEqual(answer);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('does not send the same request twice at once', async () => {
+		const cache = memory();
+		const calls: string[] = [];
+		const gemini = counting(cache, 'high', calls, 20);
+		await Promise.all([gemini.analyse(pages), gemini.analyse(pages)]);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('passes the chosen depth to Gemini 3 models', async () => {
 		const seen: HttpRequest[] = [];
 		const gemini = new GeminiProvider('k', 'gemini-3.8-flash', (request) => {
 			seen.push(request);
-			return Promise.resolve(completed('OK'));
+			return Promise.resolve(completed(JSON.stringify(answer)));
 		});
-		await gemini.test();
-		expect(seen[0]?.body).toContain('"thinking_level":"low"');
+		await gemini.analyse(pages);
+		expect(seen[0]?.body).toContain('"thinking_level":"medium"');
 	});
 
 	it('refuses long documents without sending them', async () => {

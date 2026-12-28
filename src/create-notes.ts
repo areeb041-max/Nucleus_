@@ -1,7 +1,7 @@
 // Connects analysis, review and output to the vault.
 import { App, Notice, TFile } from 'obsidian';
 import { MockProvider } from './ai/mock-provider';
-import { documentText } from './ai/gemini-provider';
+import { documentText, GeminiProvider, type ResultCache } from './ai/gemini-provider';
 import { AIError, type AIProvider } from './ai/provider';
 import type { KnowledgeGraph } from './knowledge/types';
 import { validateGraph, GraphError } from './knowledge/validate';
@@ -28,15 +28,26 @@ interface Document {
 	keep(data: ArrayBuffer): Promise<TFile>;
 }
 
+interface GeminiOptions {
+	settings: NucleusSettings;
+	cache: ResultCache;
+}
+
 /** Without settings, the sample provider is used and nothing is sent anywhere. */
-async function createNotes(app: App, document: Document, gemini?: NucleusSettings): Promise<void> {
+async function createNotes(app: App, document: Document, gemini?: GeminiOptions): Promise<void> {
 	const notice = new Notice('Reading PDF…', 0);
 	try {
 		// Fails early, before any reading, if there is no key.
-		const provider: AIProvider = gemini ? geminiFrom(app, gemini) : new MockProvider();
+		const provider: AIProvider = gemini
+			? geminiFrom(app, gemini.settings, gemini.cache)
+			: new MockProvider();
 		const data = await document.read();
 		const pages = await extract(data, notice);
-		if (gemini) {
+		// A saved result needs no consent, because nothing is sent.
+		const saved = provider instanceof GeminiProvider ? await provider.saved(pages) : undefined;
+		if (saved !== undefined) {
+			new Notice('Using the saved result. Nothing was sent.');
+		} else if (gemini) {
 			const agreed = await askToSend(app, {
 				title: document.title,
 				model: provider.name,
@@ -51,7 +62,7 @@ async function createNotes(app: App, document: Document, gemini?: NucleusSetting
 			notice.setMessage(`Waiting for Gemini… ${seconds} seconds`);
 		};
 		let timer: number | undefined;
-		if (gemini) {
+		if (gemini && saved === undefined) {
 			tick();
 			timer = window.setInterval(tick, 1000);
 		}
@@ -86,7 +97,7 @@ async function createNotes(app: App, document: Document, gemini?: NucleusSetting
 export function createNotesFromVault(
 	app: App,
 	file: TFile,
-	gemini?: NucleusSettings,
+	gemini?: GeminiOptions,
 ): Promise<void> {
 	return createNotes(app, {
 		title: file.basename,
@@ -99,7 +110,7 @@ export function createNotesFromVault(
 export function createNotesFromComputer(
 	app: App,
 	file: File,
-	gemini?: NucleusSettings,
+	gemini?: GeminiOptions,
 ): Promise<void> {
 	return createNotes(app, {
 		title: importTitle(file.name),

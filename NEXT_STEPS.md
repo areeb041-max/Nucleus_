@@ -1,4 +1,3 @@
 # Next Steps
-**Owner:** deploy, create an API key in Google AI Studio, add it in settings, test the connection, then analyse `tests/fixtures/concepts.pdf` and one non-private PDF. If all works, commit `feat: analyse PDFs with Gemini (slice 5)` and push.
-
-**After verification:** present the Slice 6 (review workspace) plan and get approval.
+1. Owner: install 0.5.2, set model `gemini-3.8-flash`, depth Balanced, analyse a non-private PDF and report quality and time.
+2. Approve Slice 6 (review workspace). Do not start before approval.

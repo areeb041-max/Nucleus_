@@ -30,3 +30,6 @@
 
 ## 0.5.1
 - Waiting timer, time limit and lower thinking level for faster replies.
+
+## 0.5.2
+- Longer time limit, saved results, depth setting, improved prompt.

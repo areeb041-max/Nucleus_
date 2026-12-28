@@ -1,14 +1,17 @@
 import { Plugin } from 'obsidian';
 import { createNotesFromComputer, createNotesFromVault } from './create-notes';
 import { importAndPreview, previewVaultPdf } from './preview-pdf';
-import { DEFAULT_SETTINGS, NucleusSettingTab, type NucleusSettings } from './settings';
+import { DEFAULT_SETTINGS, NucleusSettingTab, vaultCache, type NucleusSettings } from './settings';
 import { PdfPicker } from './ui/pdf-picker';
 
 /** Entry point. Obsidian creates this class when the plugin is enabled. */
 export default class NucleusPlugin extends Plugin {
 	settings: NucleusSettings = { ...DEFAULT_SETTINGS };
 
+	cache!: ReturnType<typeof vaultCache>;
+
 	async onload(): Promise<void> {
+		this.cache = vaultCache(this.app, `${this.manifest.dir}/cache`);
 		Object.assign(this.settings, (await this.loadData()) as Partial<NucleusSettings> | null);
 		this.addSettingTab(new NucleusSettingTab(this.app, this));
 
@@ -22,7 +25,7 @@ export default class NucleusPlugin extends Plugin {
 				id,
 				name,
 				callback: () => {
-					const gemini = sample ? undefined : this.settings;
+					const gemini = sample ? undefined : { settings: this.settings, cache: this.cache };
 					new PdfPicker(
 						this.app,
 						(file) => void createNotesFromVault(this.app, file, gemini),

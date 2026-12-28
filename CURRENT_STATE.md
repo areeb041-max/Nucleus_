@@ -1,6 +1,7 @@
 # Current State (2026-12-28)
 - Last completed slice: Slice 4 (owner verified)
-- Current: Slice 5, Implemented and tested with recorded replies; NOT yet run against the real Gemini API (version 0.5.1)
+- Current: version 0.5.2 (Slice 5 fixes), tested with fake replies only; Slice 6 not yet approved. Owner: 3.8-flash needed more than 3 minutes or was busy; flash-lite worked but results were weak
+- 0.5.2: 10-minute limit; results cached in the plugin folder `cache/` (contains document-derived text); identical pending requests shared; depth setting (default medium); stronger prompt. 41 tests pass, lint has 5 warnings, 0 errors. Thinking levels not confirmed for flash-lite
 - Commands: "Create concept notes from a PDF" (Gemini), "... (sample, no AI)", "Preview text of a PDF"
 - Added: `src/ai/gemini-provider.ts`, `src/settings.ts`, `src/review/consent-modal.ts`, `tests/gemini.test.ts`
 - API: POST `v1beta/interactions`, `store: false`, JSON schema `response_format`; default model `gemini-3.8-flash` (format checked in official docs, stored copies from Nov 2026; free-tier availability not confirmed)
